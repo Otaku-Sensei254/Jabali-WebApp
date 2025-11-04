@@ -98,7 +98,15 @@ const Learning = () => {
       videoId: "7men-dqc5is",
       tags: ["science", "experiments", "fun"],
       source: "youtube"
-    }
+    },
+      {
+      id: 9,
+      level: "beginner",
+      category: "visual",
+      videoId: "r5sxueS4egc",
+      tags: ["science", "hygine", "fun"],
+      source: "youtube"
+    },
   ];
 
   // Fetch video details on component mount
