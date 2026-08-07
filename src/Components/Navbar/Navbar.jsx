@@ -1,5 +1,5 @@
 // src/Components/Navbar/Navbar.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../Context/AuthContext';
 import { useChild } from '../Context/useChild';
 import ThemeToggle from '../Theme/ThemeToggle';
@@ -24,10 +24,19 @@ const Navbar = () => {
     { key: 'dashboard', label: 'Dashboard', path: '/dashboard' }
   ];
 
-  const getAvatarLetter = () =>
-    userName ? userName.charAt(0).toUpperCase() : userRole ? userRole.charAt(0).toUpperCase() : 'U';
+  const getAvatarLetter = () => {
+    if (userName) {
+      return userName.charAt(0).toUpperCase();
+    }
+    return null; // Don't show avatar if no username
+  };
 
-  const getDisplayName = () => (userName ? userName : userRole === 'parent' ? 'Parent' : 'Caregiver');
+  const getDisplayName = () => {
+    if (userName) {
+      return userName;
+    }
+    return null; // Don't show display name if no username
+  };
   const getChildName = () => (selectedChild ? selectedChild.name : 'No Child Selected');  
   const handleLogoutClick = () => setShowLogoutConfirm(true);
   
@@ -39,6 +48,28 @@ const Navbar = () => {
   
   const cancelLogout = () => setShowLogoutConfirm(false);
 
+  // Close mobile menu on escape key
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && menuOpen) {
+        setMenuOpen(false);
+      }
+    };
+
+    // Prevent body scroll when mobile menu is open
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
+
   return (
     <>
       <nav className="navbar">
@@ -48,11 +79,11 @@ const Navbar = () => {
           </Link>
         </div>
 
-        <div className="menu-icon" onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <FiX size={26} /> : <FiMenu size={26} />}
-        </div>
-
-        <div className={`nav-center ${menuOpen ? 'open' : ''}`}>
+        <div 
+          className={`nav-center ${menuOpen ? 'open' : ''}`}
+          role="navigation"
+          aria-label="Main navigation"
+        >
           {navItems.map((item) => (
             <Link
               key={item.key}
@@ -66,35 +97,49 @@ const Navbar = () => {
         </div>
 
         <div className="nav-right">
+          <div 
+            className="menu-icon" 
+            onClick={() => setMenuOpen(!menuOpen)}
+            role="button"
+            tabIndex={0}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setMenuOpen(!menuOpen);
+              }
+            }}
+          >
+            {menuOpen ? <FiX size={26} /> : <FiMenu size={26} />}
+          </div>
+
           <ThemeToggle />
 
-          <div className="user-section">
-            <span className="username">{getDisplayName()}</span>
-            {/*
-              <span className="child">{getChildName()}</span>
-            */
-            }
-              
-            <div className="user-avatar" onClick={handleLogoutClick}>
-              <span className="avatar-icon">{getAvatarLetter()}</span>
-            </div>
+          {userName && (
+            <div className="user-section">
+              <span className="username">{getDisplayName()}</span>
+              <div className="user-avatar" onClick={handleLogoutClick}>
+                <span className="avatar-icon">{getAvatarLetter()}</span>
+              </div>
 
-            {showLogoutConfirm && (
-              <div className="logout-dropdown">
-                <div className="logout-confirm">
-                  <p>Are you sure you want to logout?</p>
-                  <div className="logout-actions">
-                    <button className="logout-confirm-btn" onClick={confirmLogout}>
-                      Yes, Logout
-                    </button>
-                    <button className="logout-cancel-btn" onClick={cancelLogout}>
-                      Cancel
-                    </button>
+              {showLogoutConfirm && (
+                <div className="logout-dropdown">
+                  <div className="logout-confirm">
+                    <p>Are you sure you want to logout?</p>
+                    <div className="logout-actions">
+                      <button className="logout-confirm-btn" onClick={confirmLogout}>
+                        Yes, Logout
+                      </button>
+                      <button className="logout-cancel-btn" onClick={cancelLogout}>
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
       </nav>
 

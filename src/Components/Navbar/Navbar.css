@@ -28,6 +28,17 @@
   display: none;
   cursor: pointer;
   color: var(--text);
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.menu-icon:hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.menu-icon:active {
+  transform: scale(0.95);
 }
 
 /* Center nav links */
@@ -116,6 +127,19 @@
   z-index: 1001;
   min-width: 200px;
   animation: slideDown 0.2s ease-out;
+}
+
+@media (max-width: 768px) {
+  .logout-dropdown {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    right: auto;
+    margin-top: 0;
+    min-width: 280px;
+    max-width: 90vw;
+  }
 }
 
 @keyframes slideDown {
@@ -219,6 +243,32 @@
 
   .nav-right {
     gap: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    padding: 0.75rem;
+  }
+
+  .brand {
+    font-size: 1.2rem;
+  }
+
+  .nav-item {
+    width: 90%;
+    font-size: 1rem;
+    padding: 0.8rem;
+  }
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .menu-icon svg {
+    width: 22px !important;
+    height: 22px !important;
   }
 }
 

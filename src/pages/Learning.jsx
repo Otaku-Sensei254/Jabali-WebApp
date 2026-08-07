@@ -4,7 +4,9 @@ import { useChild } from '../Components/Context/useChild';
 import { FaPlay, FaClock, FaBook, FaFilter, FaYoutube, FaSpinner } from 'react-icons/fa';
 import { MdOndemandVideo } from 'react-icons/md';
 import { getMultipleVideoDetails, getVideoDetails } from '../Components/services/YTservice';
+import StoryBook from '../Components/StoryBook/StoryBook';
 import '../styles/learning.css';
+import '../styles/storybook.css';
 
 const Learning = () => {
   const { selectedChild } = useChild();
@@ -30,7 +32,8 @@ const Learning = () => {
     { id: 'visual', name: 'Visual Learning', icon: '👀' },
     { id: 'nature', name: 'Nature', icon: '🌿' },
     { id: 'language', name: 'Language', icon: '📚' },
-    { id: 'science', name: 'Science', icon: '🔬' }
+    { id: 'science', name: 'Science', icon: '🔬' },
+    { id: 'stories', name: 'Interactive Stories', icon: '📖' }
   ];
 
   // Base module data with YouTube video IDs only
@@ -270,9 +273,12 @@ const Learning = () => {
         </div>
       </div>
 
-      {/* Learning Modules Grid */}
-      <div className="modules-grid">
-        {filteredModules.map(module => {
+      {/* Content Section */}
+      {selectedCategory === 'stories' ? (
+        <StoryBook />
+      ) : (
+        <div className="modules-grid">
+          {filteredModules.map(module => {
           const category = categories.find(cat => cat.id === module.category);
           return (
             <div key={module.id} className="learning-module">
@@ -344,6 +350,7 @@ const Learning = () => {
           );
         })}
       </div>
+      )}
 
       {/* Video Player Modal */}
       {selectedVideo && (
@@ -377,7 +384,7 @@ const Learning = () => {
         </div>
       )}
 
-      {filteredModules.length === 0 && !loading && (
+      {filteredModules.length === 0 && !loading && selectedCategory !== 'stories' && (
         <div className="no-results">
           <FaBook className="no-results-icon" />
           <h3>No learning modules found</h3>
