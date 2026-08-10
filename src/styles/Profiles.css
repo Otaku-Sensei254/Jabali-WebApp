@@ -1,32 +1,47 @@
-/* Profiles.css */
+/* src/styles/Profiles.css */
+
 .profiles-container {
-  padding: 2rem;
+  padding: 2.5rem 3rem;
   max-width: 1200px;
   margin: 0 auto;
+  min-height: 100vh;
+}
+
+.profiles-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
 }
 
 .profiles-container h1 {
   font-size: 2.5rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 1rem;
-  text-align: center;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.5px;
 }
 
-.profiles-container > p {
+.welcome-message {
   font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+.profiles-header p {
+  font-size: 1rem;
   color: var(--text-secondary);
-  text-align: center;
   max-width: 600px;
-  margin: 0 auto 3rem auto;
+  margin: 0 auto;
   line-height: 1.6;
 }
 
+/* Profiles Grid */
 .profiles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2.5rem;
   justify-items: center;
+  width: 100%;
 }
 
 .add-profile {
@@ -39,25 +54,27 @@
   border-radius: 20px;
   padding: 2rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   width: 320px;
-  height: 200px;
+  height: 250px;
   gap: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.01);
 }
 
 .add-profile:hover {
-  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  background: color-mix(in srgb, var(--primary) 4%, transparent);
   border-color: var(--primary);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
 }
 
 .add-profile span {
-  font-size: 3rem;
+  font-size: 2rem;
   color: var(--text-secondary);
   background: color-mix(in srgb, var(--border) 30%, transparent);
   border-radius: 50%;
-  width: 80px;
-  height: 80px;
+  width: 70px;
+  height: 70px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -67,6 +84,7 @@
 .add-profile:hover span {
   color: var(--primary);
   background: color-mix(in srgb, var(--primary) 10%, transparent);
+  transform: scale(1.05);
 }
 
 .add-profile p {
@@ -85,12 +103,14 @@
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 1rem;
+  padding: 1.5rem;
 }
 
 .modal-content {
@@ -101,47 +121,60 @@
   max-width: 480px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
   border: 1px solid var(--border);
+  position: relative;
+  scrollbar-width: thin;
 }
 
-.modal-content h2 {
-  font-size: 1.75rem;
+.modal-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.modal-header h2 {
+  font-size: 1.6rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 2rem;
-  text-align: center;
+  margin: 0 0 0.5rem 0;
+}
+
+.modal-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
 }
 
 /* Form Styles */
 .form-section {
   margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .section-label {
-  display: block;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--text);
-  margin-bottom: 0.75rem;
 }
 
 .helper-text {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
-  margin: -0.5rem 0 1rem 0;
   line-height: 1.4;
+  margin-top: -0.25rem;
 }
 
 .form-input,
 .form-select {
   width: 100%;
-  padding: 1rem 1.25rem;
-  border: 2px solid var(--border);
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);
-  font-size: 1rem;
+  font-size: 0.95rem;
   transition: all 0.3s ease;
   outline: none;
 }
@@ -153,25 +186,22 @@
 }
 
 .form-input::placeholder {
-  color: color-mix(in srgb, var(--text) 40%, transparent);
+  color: var(--text-secondary);
+  opacity: 0.6;
 }
 
 .form-select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23647078'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1rem center;
-  background-size: 1.25rem;
+  background-size: 1.1rem;
 }
 
 /* Divider */
 .divider {
   height: 1px;
-  background: linear-gradient(90deg, 
-    transparent, 
-    var(--border), 
-    transparent
-  );
+  background: var(--border);
   margin: 1.5rem 0;
 }
 
@@ -179,249 +209,170 @@
 .form-actions {
   display: flex;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 2rem;
 }
 
 .cancel-btn,
 .create-btn {
   flex: 1;
-  padding: 1rem 1.5rem;
-  border: none;
+  padding: 0.85rem 1.5rem;
   border-radius: 12px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cancel-btn {
-  background: color-mix(in srgb, var(--border) 20%, transparent);
+  background: transparent;
   color: var(--text);
   border: 1px solid var(--border);
 }
 
 .cancel-btn:hover {
-  background: color-mix(in srgb, var(--border) 30%, transparent);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--border) 20%, transparent);
 }
 
 .create-btn {
   background: var(--primary);
-  color: var(--primary-foreground, #ffffff);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 25%, transparent);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .create-btn:hover {
   background: color-mix(in srgb, var(--primary) 90%, #000000);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 30%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
-.create-btn:active,
-.cancel-btn:active {
-  transform: translateY(0);
-}
-/* Add to Profiles.css */
+/* Login required fallback state */
 .login-required {
   text-align: center;
   padding: 4rem 2rem;
-  max-width: 600px;
-  margin: 0 auto;
+  max-width: 500px;
+  margin: 4rem auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.02);
 }
 
 .login-icon {
-  font-size: 4rem;
+  font-size: 2.5rem;
   color: var(--primary);
-  margin-bottom: 1.5rem;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem auto;
 }
 
 .login-required h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
   color: var(--text);
   margin-bottom: 1rem;
-  font-size: 2rem;
 }
 
 .login-required p {
   color: var(--text-secondary);
-  margin-bottom: 2rem;
   line-height: 1.6;
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
 }
 
 .login-benefits {
-  background: var(--surface);
-  padding: 2rem;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  margin: 2rem 0;
   text-align: left;
+  background: color-mix(in srgb, var(--background) 50%, var(--surface));
+  padding: 1.5rem;
+  border-radius: 16px;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border);
 }
 
 .login-benefits h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
   color: var(--text);
-  margin-bottom: 1rem;
-  text-align: center;
 }
 
 .login-benefits ul {
   list-style: none;
   padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .login-benefits li {
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  margin-bottom: 0.5rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.login-benefits li:last-child {
-  border-bottom: none;
 }
 
 .auth-redirect-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  width: 100%;
   background: var(--primary);
   color: white;
   border: none;
-  padding: 1rem 2rem;
+  padding: 1rem;
   border-radius: 12px;
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--primary) 20%, transparent);
   transition: all 0.3s ease;
-  margin: 0 auto;
 }
 
 .auth-redirect-btn:hover {
-  background: color-mix(in srgb, var(--primary) 90%, #000000);
-  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--primary) 90%, black);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
-/* Profiles header */
-.profiles-header {
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.welcome-message {
-  color: var(--primary);
-  font-weight: 600;
-  margin-bottom: 1rem;
-}
-
-/* No profiles state */
-.no-profiles {
-  text-align: center;
-  padding: 3rem 2rem;
-  grid-column: 1 / -1;
-  color: var(--text-secondary);
-}
-
-.no-profiles-icon {
-  font-size: 3rem;
-  color: var(--border);
-  margin-bottom: 1rem;
-}
-
-.no-profiles h3 {
-  color: var(--text);
-  margin-bottom: 1rem;
-}
-
-/* Modal header */
-.modal-header {
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
-.modal-subtitle {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
-}
 /* Responsive Design */
 @media (max-width: 768px) {
   .profiles-container {
-    padding: 1rem;
+    padding: 1.5rem;
   }
-  
+
   .profiles-grid {
     grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 1.5rem;
   }
-  
-  .modal-content {
-    padding: 2rem 1.5rem;
-    margin: 1rem;
-  }
-  
-  .form-actions {
-    flex-direction: column;
-  }
-}
 
-@media (max-width: 480px) {
-  .profiles-container h1 {
-    font-size: 2rem;
+  .add-profile {
+    width: 100%;
+    max-width: 320px;
   }
-  
+
   .modal-content {
     padding: 1.5rem;
   }
-  
-  .modal-content h2 {
-    font-size: 1.5rem;
-  }
-}
-@media (max-width:320px){
-  .login-required p{
-    position: relative;
-    right: 1.5rem;
-    width: 200px;
-  }
-  .login-benefits{
-    position: relative;
-    right: 4rem;
-    width: 300px;
-  }
-}
-@media (max-width:375px){
-  .login-required p{
-    position: relative;
-    right: 1.5rem;
-    
-  }
-  .login-benefits{
-    position: relative;
-    right: 4rem;
-    width: 300px;
-  }
-}
-/* Dark mode adjustments */
-body.dark .modal-content {
-  background: color-mix(in srgb, var(--surface) 98%, transparent);
 }
 
-body.dark .form-input,
-body.dark .form-select {
-  background: color-mix(in srgb, var(--surface) 100%, transparent);
-}
-
-/* Reduced motion support */
+/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .add-profile,
-  .form-input,
-  .form-select,
+  .add-profile span,
+  .create-btn,
   .cancel-btn,
-  .create-btn {
-    transition: none;
-  }
-  
-  .add-profile:hover,
-  .cancel-btn:hover,
-  .create-btn:hover {
-    transform: none;
+  .auth-redirect-btn {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+    box-shadow: none !important;
   }
 }

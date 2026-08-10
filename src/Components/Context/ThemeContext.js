@@ -38,6 +38,14 @@ export const ThemeProvider = ({ children }) => {
 
     Object.entries(themeObj.colors).forEach(([key, value]) => {
       root.style.setProperty(`--${key}`, value);
+      // Also map camelCase to kebab-case (e.g., textSecondary -> text-secondary)
+      const kebabKey = key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+      root.style.setProperty(`--${kebabKey}`, value);
+      
+      // Safety alias: text -> foreground
+      if (key === 'text') {
+        root.style.setProperty('--foreground', value);
+      }
     });
   };
 

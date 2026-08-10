@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { fetchChildrenBooks, fetchBookContent } from '../services/StoryService';
-import { FaPlay, FaPause, FaStop, FaArrowLeft, FaArrowRight } from 'react-icons/fa';
+import BookLibrary from './BookLibrary';
+import ReaderPage from './ReaderPage';
+import storiesIllustration from '../../Assets/stories.png';
+import mobileStoriesIllustration from '../../Assets/mobile_stories.png';
 import '../../styles/storybook.css';
 
 const StoryBook = () => {
@@ -11,7 +14,6 @@ const StoryBook = () => {
     const [error, setError] = useState(null);
     const [speaking, setSpeaking] = useState(false);
     const [currentPage, setCurrentPage] = useState(0);
-    const [speech, setSpeech] = useState(null);
 
     useEffect(() => {
         const loadBooks = async () => {
@@ -36,10 +38,10 @@ const StoryBook = () => {
             setError(null);
             const content = await fetchBookContent(book.id);
             setSelectedBook(book);
-            
+
             if (content && content.content) {
                 setStoryContent(content.content);
-                setCurrentPage(0); // Reset to first page when loading new book
+                setCurrentPage(0);
             } else {
                 setError('Story content not available. Please try another book.');
                 setStoryContent(null);
@@ -62,12 +64,10 @@ const StoryBook = () => {
     };
 
     const clearSelection = () => {
-        // Stop any ongoing speech and clear selection
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         setSelectedBook(null);
         setStoryContent(null);
         setSpeaking(false);
-        setSpeech(null);
         setError(null);
         setCurrentPage(0);
     };
@@ -83,7 +83,6 @@ const StoryBook = () => {
                 setSpeaking(false);
                 setError('Text-to-speech failed');
             };
-            setSpeech(utterance);
             window.speechSynthesis.speak(utterance);
             setSpeaking(true);
         } else {
@@ -106,7 +105,6 @@ const StoryBook = () => {
     };
 
     useEffect(() => {
-        // Clean up speech synthesis when component unmounts
         return () => {
             if (window.speechSynthesis) {
                 window.speechSynthesis.cancel();
@@ -116,99 +114,37 @@ const StoryBook = () => {
 
     return (
         <div className="storybook-container">
-            <h2>Interactive Storybooks</h2>
-            
+            <section className="storybook-hero">
+                <div className="storybook-hero-copy">
+                    <div className="eyebrow">Gentle stories for calm reading</div>
+                    <h2>Interactive Storybooks</h2>
+                    <p>Pick a story, settle in, and enjoy a soft, book-style reading experience with read-aloud support.</p>
+                </div>
+                <img className="storybook-hero-image" src={storiesIllustration} alt="Storybook illustration" />
+                <img className="storybook-hero-image mobile" src={mobileStoriesIllustration} alt="Storybook illustration" />
+            </section>
+
             {error && <div className="error-message">{error}</div>}
-            
-            {loading && <div className="loading">Loading...</div>}
+
+            {loading && !selectedBook && <div className="loading">Loading...</div>}
 
             {selectedBook ? (
-                <>
-                    <div className="controls">
-                        <button className="control-btn back-btn" onClick={clearSelection}>
-                            <FaArrowLeft /> Back to books
-                        </button>
-                        
-                        {storyContent && (
-                            <>
-                                <button 
-                                    className="control-btn"
-                                    onClick={speaking ? pauseSpeaking : startSpeaking}
-                                    disabled={!getCurrentPageContent()}
-                                >
-                                    {speaking ? <><FaPause /> Pause</> : <><FaPlay /> Read Aloud</>}
-                                </button>
-                                {speaking && (
-                                    <button className="control-btn" onClick={stopSpeaking}>
-                                        <FaStop /> Stop
-                                    </button>
-                                )}
-                            </>
-                        )}
-                    </div>
-
-                    <div className="book-content">
-                        <h3>{selectedBook.title}</h3>
-                        <p className="book-description">{selectedBook.description}</p>
-                        <p className="age-range">Age: {selectedBook.age_range}</p>
-                        
-                        {getCurrentPageContent() ? (
-                            <>
-                                <div className="story-page">
-                                    {getCurrentPageContent().image && (
-                                        <div className="story-image">
-                                            <img 
-                                                src={getCurrentPageContent().image} 
-                                                alt={`Page ${currentPage + 1}`}
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="story-text">
-                                        {getCurrentPageContent().text}
-                                    </div>
-                                </div>
-                                
-                                <div className="pagination">
-                                    <button 
-                                        className="page-btn"
-                                        disabled={currentPage === 0}
-                                        onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
-                                    >
-                                        <FaArrowLeft /> Previous Page
-                                    </button>
-                                    <span>Page {currentPage + 1} of {totalPages()}</span>
-                                    <button 
-                                        className="page-btn"
-                                        disabled={currentPage === totalPages() - 1}
-                                        onClick={() => setCurrentPage(p => Math.min(totalPages() - 1, p + 1))}
-                                    >
-                                        Next Page <FaArrowRight />
-                                    </button>
-                                </div>
-                            </>
-                        ) : (
-                            <p>Story content not available.</p>
-                        )}
-                    </div>
-                </>
+                <ReaderPage
+                    selectedBook={selectedBook}
+                    storyContent={storyContent}
+                    currentPageIndex={currentPage}
+                    onBack={clearSelection}
+                    onPrev={() => setCurrentPage((page) => Math.max(0, page - 1))}
+                    onNext={() => setCurrentPage((page) => Math.min(totalPages() - 1, page + 1))}
+                    onSpeak={speaking ? pauseSpeaking : startSpeaking}
+                    onPause={pauseSpeaking}
+                    onStop={stopSpeaking}
+                    speaking={speaking}
+                    currentContent={getCurrentPageContent()}
+                    onNavigateToPage={(pageIndex) => setCurrentPage(pageIndex)}
+                />
             ) : (
-                <div className="books-grid">
-                    {books.map(book => (
-                        <div 
-                            key={book.id} 
-                            className="book-card"
-                            onClick={() => selectBook(book)}
-                        >
-                            {book.thumbnail ? (
-                                <img src={book.thumbnail} alt={book.title} />
-                            ) : (
-                                <div className="no-cover">📚</div>
-                            )}
-                            <h3>{book.title}</h3>
-                            <p>{book.authorNames || ''}</p>
-                        </div>
-                    ))}
-                </div>
+                <BookLibrary books={books} loading={loading} onSelectBook={selectBook} />
             )}
         </div>
     );
