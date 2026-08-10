@@ -1,0 +1,14 @@
+{
+  "name": "jabali-proxy-server",
+  "version": "1.0.0",
+  "description": "Express proxy server for Gutendex (Project Gutenberg) API",
+  "main": "proxy.js",
+  "scripts": {
+    "start": "node proxy.js"
+  },
+  "dependencies": {
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}
