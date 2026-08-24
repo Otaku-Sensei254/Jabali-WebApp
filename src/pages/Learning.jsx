@@ -1,5 +1,5 @@
 // src/pages/Learning.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useChild } from '../Components/Context/useChild';
 import { FaPlay, FaClock, FaBook, FaFilter, FaYoutube, FaSpinner } from 'react-icons/fa';
 // import { MdOndemandVideo } from 'react-icons/md';
@@ -37,7 +37,7 @@ const Learning = () => {
   ];
 
   // Base module data with YouTube video IDs only
-  const baseModules = [
+  const baseModules = useMemo(() => [
     {
       id: 1,
       level: "beginner",
@@ -125,7 +125,7 @@ const Learning = () => {
       tags: ["science", "hygine", "fun"],
       source: "youtube"
     },
-  ];
+  ], []);
 
   // Fetch video details on component mount
   useEffect(() => {
@@ -185,7 +185,7 @@ const Learning = () => {
     };
 
     fetchVideoDetails();
-  }, []);
+  }, [baseModules]);
 
   // Refresh single video details
   const refreshVideoDetails = async (videoId) => {

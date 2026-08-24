@@ -1,7 +1,6 @@
 // src/pages/Dashboard.jsx
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import { ChildContext } from '../Components/Context/ChildContext';
-import { useAuth } from '../Components/Context/AuthContext';
 import { 
   FaChartLine, 
   FaGamepad, 
@@ -11,8 +10,6 @@ import {
   FaStar, 
   FaTrophy,
   FaChild,
-  FaHeart,
-  FaCalendarAlt,
   
 } from 'react-icons/fa';
 import { IoMdTrendingUp } from "react-icons/io";
@@ -20,12 +17,11 @@ import '../styles/dashboard.css';
 
 const Dashboard = () => {
   const { childProfiles, selectedChild, setSelectedChild } = useContext(ChildContext);
-  const { user } = useAuth();
   const [timeRange, setTimeRange] = useState('week'); // week, month, all
   const [activeTab, setActiveTab] = useState('overview');
 
   // Mock data - in a real app, this would come from your backend
-  const [childProgress, setChildProgress] = useState({
+  const [childProgress] = useState({
     games: {
       totalPlayTime: 45, // minutes
       favoriteGame: 'Memory Match',

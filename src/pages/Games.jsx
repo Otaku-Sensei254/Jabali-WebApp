@@ -1,8 +1,20 @@
 // src/pages/Games.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useChild } from "../Components/Context/useChild";
-import { FaStar, FaClock, FaTrophy, FaRedo, FaHome } from "react-icons/fa";
+import { FaClock, FaTrophy, FaRedo, FaHome } from "react-icons/fa";
 import "../styles/games.css";
+
+const ALL_SYMBOLS = ["🐶", "🐱", "🐰", "🐻", "🐼", "🐯", "🦁", "🐮"];
+
+const getNumberOfCardsForLevel = (level) => {
+  switch (level.toLowerCase()) {
+    case "mild": return 8;
+    case "moderate": return 12;
+    case "high":
+    case "substantial": return 16;
+    default: return 8;
+  }
+};
 
 const Games = () => {
   const { selectedChild } = useChild();
@@ -264,32 +276,16 @@ const MemoryMatchGame = () => {
   const [gameComplete, setGameComplete] = useState(false);
 
   // master emoji set
-  const allSymbols = ["🐶", "🐱", "🐰", "🐻", "🐼", "🐯", "🦁", "🐮"];
 
   // Get level from selected child, default to "mild" if no child selected
   const level = selectedChild?.supportLevel || "mild";
 
-  // dynamically determine number of CARDS based on level
-  const getNumberOfCardsForLevel = () => {
-    switch (level.toLowerCase()) {
-      case "mild":
-        return 8; // 4 pairs → 8 cards displayed
-      case "moderate":
-        return 12; // 6 pairs → 12 cards displayed
-      case "high":
-      case "substantial":
-        return 16; // 8 pairs → 16 cards displayed
-      default:
-        return 8;
-    }
-  };
-
-  const initializeGame = () => {
-    const totalCards = getNumberOfCardsForLevel();
+  const initializeGame = useCallback(() => {
+    const totalCards = getNumberOfCardsForLevel(level);
     const pairsNeeded = totalCards / 2;
 
     // Take only the symbols we need for this level
-    const symbols = allSymbols.slice(0, pairsNeeded);
+    const symbols = ALL_SYMBOLS.slice(0, pairsNeeded);
 
     const gameCards = [...symbols, ...symbols]
       .sort(() => Math.random() - 0.5)
@@ -300,11 +296,11 @@ const MemoryMatchGame = () => {
     setSolved([]);
     setMoves(0);
     setGameComplete(false);
-  };
+  }, [level]);
 
   useEffect(() => {
     initializeGame();
-  }, [level]); // re-initialize when level changes
+  }, [initializeGame]); // re-initialize when level changes
 
   const handleCardClick = (id) => {
     if (flipped.length === 2 || flipped.includes(id) || solved.includes(id))
@@ -331,7 +327,7 @@ const MemoryMatchGame = () => {
 
   // Get grid class based on number of cards
   const getGridClass = () => {
-    const totalCards = getNumberOfCardsForLevel();
+    const totalCards = getNumberOfCardsForLevel(level);
     switch (totalCards) {
       case 8:
         return "grid-2-2"; // 2x2 grid for 8 cards

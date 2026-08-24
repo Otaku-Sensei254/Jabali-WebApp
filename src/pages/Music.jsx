@@ -199,16 +199,6 @@ const Music = () => {
     if (currentTrack && audioRef.current) {
       const audio = audioRef.current;
       audio.src = currentTrack.audioUrl;
-      audio.volume = volume;
-      audio.muted = isMuted;
-      
-      if (isPlaying) {
-        audio.play().catch(error => {
-          console.error('Error playing audio:', error);
-          setIsPlaying(false);
-          setIsLoading(false);
-        });
-      }
     }
   }, [currentTrack]);
 
@@ -224,7 +214,7 @@ const Music = () => {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying]);
+  }, [isPlaying, currentTrack]);
 
   // Handle volume changes
   useEffect(() => {
