@@ -7,17 +7,17 @@ import { useChild } from "../Components/Context/useChild";
 import { useAuth } from "../Components/Context/AuthContext";
 import "../styles/ChildCard.css";
 
-const ChildCard = ({ child, index, onDelete }) => {
+const ChildCard = ({ child, onDelete }) => {
   const { selectChild, selectedChild } = useChild();
   const { setActivePage } = useAuth();
   const navigate = useNavigate();
 
-  const isSelected = selectedChild && selectedChild.name === child.name;
+  const isSelected = selectedChild && selectedChild.id === child.id;
 
   const handleSelectChild = () => {
     selectChild(child);
     setActivePage("home");
-    navigate("/"); // Navigate to home page
+    navigate("/");
   };
 
   return (
@@ -36,8 +36,8 @@ const ChildCard = ({ child, index, onDelete }) => {
         <button 
           className="delete-btn" 
           onClick={(e) => {
-            e.stopPropagation(); // Prevent triggering the card click
-            onDelete(index);
+            e.stopPropagation();
+            onDelete(child.id);
           }}
         >
           <FaTrash />

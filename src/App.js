@@ -14,10 +14,14 @@ import Sidebar from './Components/Sidebar/Sidebar';
 import Topbar from './Components/Topbar/Topbar';
 import { AuthProvider, useAuth } from './Components/Context/AuthContext';
 import { ThemeProvider, useTheme } from './Components/Context/ThemeContext';
+import { LanguageProvider } from './Components/Context/LanguageContext';
 import { ChildProvider } from './Components/Context/ChildContext';
 
 const ProtectedRoute = ({ children }) => {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, loading } = useAuth();
+  if (loading) {
+    return <div className="auth-loading-screen">Restoring your session…</div>;
+  }
   return isLoggedIn ? children : <Navigate to="/auth" replace />;
 };
 
@@ -74,11 +78,13 @@ const router = createBrowserRouter([
 function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <ChildProvider>
-          <RouterProvider router={router} />
-        </ChildProvider>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <ChildProvider>
+            <RouterProvider router={router} />
+          </ChildProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

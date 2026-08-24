@@ -1,55 +1,101 @@
 // src/Components/Context/ChildContext.js
-import React, { createContext, useState, useEffect, useContext } from "react";
+import React, { createContext, useState, useEffect, useContext, useCallback } from "react";
+import { childrenAPI } from "../services/api";
+import { useAuth } from "./AuthContext";
 
 export const ChildContext = createContext();
 
 export const ChildProvider = ({ children }) => {
-  const [childProfiles, setChildProfiles] = useState(() => {
-    const saved = localStorage.getItem("childProfiles");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const { isLoggedIn } = useAuth();
+  const [childProfiles, setChildProfiles] = useState([]);
+  const [selectedChild, setSelectedChildState] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const [selectedChild, setSelectedChild] = useState(() => {
-    const saved = localStorage.getItem("selectedChild");
-    return saved ? JSON.parse(saved) : null;
-  });
+  const fetchChildren = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await childrenAPI.getAll();
+      setChildProfiles(response.data);
+    } catch (error) {
+      console.error('Failed to fetch children:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem("childProfiles", JSON.stringify(childProfiles));
-  }, [childProfiles]);
+    if (isLoggedIn) {
+      fetchChildren();
+      return;
+    }
 
-  useEffect(() => {
-    localStorage.setItem("selectedChild", JSON.stringify(selectedChild));
-  }, [selectedChild]);
+    setChildProfiles([]);
+    setSelectedChildState(null);
+    setLoading(false);
+  }, [fetchChildren, isLoggedIn]);
 
-  const addChild = (child) => {
-    setChildProfiles((prev) => [...prev, child]);
+  const addChild = async (childData) => {
+    try {
+      const response = await childrenAPI.create(childData);
+      setChildProfiles((prev) => [response.data, ...prev]);
+      return response.data;
+    } catch (error) {
+      console.error('Failed to create child:', error);
+      throw error;
+    }
   };
 
-  const removeChild = (index) => {
-    setChildProfiles((prev) => prev.filter((_, i) => i !== index));
-    // If we're deleting the selected child, clear selection
-    if (selectedChild && childProfiles[index]?.name === selectedChild.name) {
-      setSelectedChild(null);
+  const updateChild = async (id, childData) => {
+    try {
+      const response = await childrenAPI.update(id, childData);
+      setChildProfiles((prev) => prev.map((child) => (child.id === id ? response.data : child)));
+      if (selectedChild?.id === id) {
+        setSelectedChildState(response.data);
+      }
+      return response.data;
+    } catch (error) {
+      console.error('Failed to update child:', error);
+      throw error;
+    }
+  };
+
+  const removeChild = async (id) => {
+    try {
+      await childrenAPI.delete(id);
+      setChildProfiles((prev) => prev.filter((child) => child.id !== id));
+      if (selectedChild?.id === id) {
+        setSelectedChildState(null);
+      }
+    } catch (error) {
+      console.error('Failed to delete child:', error);
+      throw error;
     }
   };
 
   const selectChild = (child) => {
-    setSelectedChild(child);
+    setSelectedChildState(child);
+  };
+
+  const setSelectedChild = (child) => {
+    setSelectedChildState(child);
   };
 
   const clearSelectedChild = () => {
-    setSelectedChild(null);
+    setSelectedChildState(null);
   };
 
   return (
-    <ChildContext.Provider value={{ 
-      childProfiles, 
+    <ChildContext.Provider value={{
+      childProfiles,
       selectedChild,
-      addChild, 
+      loading,
+      addChild,
+      updateChild,
       removeChild,
       selectChild,
-      clearSelectedChild
+      setSelectedChild,
+      clearSelectedChild,
+      refreshChildren: fetchChildren,
     }}>
       {children}
     </ChildContext.Provider>

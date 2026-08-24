@@ -185,7 +185,7 @@ const Learning = () => {
     };
 
     fetchVideoDetails();
-  }, );
+  }, []);
 
   // Refresh single video details
   const refreshVideoDetails = async (videoId) => {

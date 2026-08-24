@@ -121,15 +121,15 @@ const Dashboard = () => {
         </div>
         <div className="header-controls">
           <select 
-            value={selectedChild?.name || ''} 
+            value={selectedChild?.id || ''} 
             onChange={(e) => {
-              const child = childProfiles.find(c => c.name === e.target.value);
+              const child = childProfiles.find(c => c.id === e.target.value);
               setSelectedChild(child);
             }}
             className="child-selector"
           >
             {childProfiles.map(child => (
-              <option key={child.name} value={child.name}>
+              <option key={child.id} value={child.id}>
                 {child.name}
               </option>
             ))}

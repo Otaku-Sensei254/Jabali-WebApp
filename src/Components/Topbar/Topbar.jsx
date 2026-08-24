@@ -3,6 +3,7 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useChild } from '../Context/useChild';
 import { useTheme } from '../Context/ThemeContext';
+import { useLanguage } from '../Context/LanguageContext';
 import { FiMenu, FiSun, FiMoon, FiUser } from 'react-icons/fi';
 
 const pageTitles = {
@@ -15,12 +16,23 @@ const pageTitles = {
   '/app/profiles': 'Child Profiles',
 };
 
+const swahiliPageTitles = {
+  '/app': 'Mwanzo',
+  '/app/': 'Mwanzo',
+  '/app/learning': 'Kujifunza',
+  '/app/music': 'Muziki na Midundo',
+  '/app/games': 'Michezo',
+  '/app/dashboard': 'Maendeleo',
+  '/app/profiles': 'Wasifu wa Watoto',
+};
+
 const Topbar = ({ onMenuOpen }) => {
   const { pathname } = useLocation();
   const { selectedChild } = useChild();
   const { theme, toggleTheme } = useTheme();
+  const { language, toggleLanguage } = useLanguage();
 
-  const title = pageTitles[pathname] || 'Jabali';
+  const title = (language === 'sw' ? swahiliPageTitles : pageTitles)[pathname] || 'Jabali';
 
   return (
     <header className="app-topbar" role="banner">
@@ -42,6 +54,15 @@ const Topbar = ({ onMenuOpen }) => {
             {selectedChild.name}
           </div>
         )}
+
+        <button
+          className="language-toggle-btn"
+          onClick={toggleLanguage}
+          aria-label={language === 'en' ? 'Switch to Kiswahili' : 'Badili kwa Kiingereza'}
+          title={language === 'en' ? 'Kiswahili' : 'English'}
+        >
+          {language === 'en' ? 'SW' : 'EN'}
+        </button>
 
         <button
           className="theme-toggle-btn"

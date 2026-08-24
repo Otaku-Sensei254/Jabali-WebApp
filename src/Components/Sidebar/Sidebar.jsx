@@ -3,6 +3,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../Context/AuthContext';
 import { useChild } from '../Context/useChild';
+import { useLanguage } from '../Context/LanguageContext';
 import {
   FiHome,
   FiBook,
@@ -37,6 +38,11 @@ const Sidebar = ({ isOpen, onClose }) => {
   const { pathname } = useLocation();
   const { userName, logout } = useAuth();
   const { selectedChild } = useChild();
+  const { language } = useLanguage();
+  const isSwahili = language === 'sw';
+  const translations = isSwahili ? {
+    Explore: 'Gundua', Manage: 'Simamia', Home: 'Mwanzo', Learning: 'Kujifunza', Music: 'Muziki', Games: 'Michezo', Dashboard: 'Maendeleo', Profiles: 'Wasifu', signOut: 'Ondoka', guest: 'Mgeni', noChild: 'Hakuna mtoto aliyechaguliwa',
+  } : { signOut: 'Sign Out', guest: 'Guest User', noChild: 'No child selected' };
 
   const getInitial = () =>
     userName ? userName.charAt(0).toUpperCase() : 'J';
@@ -83,7 +89,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         <nav className="sidebar-nav">
           {navSections.map((section) => (
             <div key={section.label}>
-              <div className="sidebar-section-label">{section.label}</div>
+              <div className="sidebar-section-label">{translations[section.label] || section.label}</div>
               {section.items.map((item) => (
                 <Link
                   key={item.to}
@@ -92,7 +98,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                   onClick={onClose}
                 >
                   <span className="sidebar-link-icon">{item.icon}</span>
-                  {item.label}
+                  {translations[item.label] || item.label}
                 </Link>
               ))}
             </div>
@@ -106,16 +112,16 @@ const Sidebar = ({ isOpen, onClose }) => {
             onClick={handleLogout}
           >
             <span className="sidebar-link-icon"><FiLogOut /></span>
-            Sign Out
+            {translations.signOut}
           </button>
           <div className="sidebar-user">
             <div className="sidebar-avatar">{getInitial()}</div>
             <div className="sidebar-user-info">
               <div className="sidebar-user-name truncate">
-                {userName || 'Guest User'}
+                {userName || translations.guest}
               </div>
               <div className="sidebar-user-role truncate">
-                {selectedChild ? `👶 ${selectedChild.name}` : 'No child selected'}
+                {selectedChild ? `👶 ${selectedChild.name}` : translations.noChild}
               </div>
             </div>
           </div>

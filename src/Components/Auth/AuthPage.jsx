@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../Context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import ChildOnboarding from '../Onboarding/ChildOnboarding';
 import './Auth.css';
 
 const AuthPage = () => {
@@ -12,26 +13,39 @@ const AuthPage = () => {
     fullName: '',
     userType: 'parent',
   });
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [isOnboarding, setIsOnboarding] = useState(false);
 
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    let displayName = '';
-    if (!isSignIn && formData.fullName) {
-      displayName = formData.fullName.split(' ')[0];
-    } else if (formData.email) {
-      displayName = formData.email.split('@')[0];
+    setError('');
+    setSubmitting(true);
+
+    const { email, password, fullName, userType } = formData;
+    const isRegister = !isSignIn;
+
+    const result = await login(email, password, userType, fullName, isRegister);
+
+    setSubmitting(false);
+
+    if (result.success) {
+      if (isRegister) {
+        setIsOnboarding(true);
+      } else {
+        navigate('/app');
+      }
     } else {
-      displayName = formData.userType === 'parent' ? 'Parent' : 'Caregiver';
+      setError(result.error || 'Authentication failed');
     }
-    login(formData.userType, displayName);
-    navigate('/app');
   };
 
   const features = [
@@ -41,6 +55,10 @@ const AuthPage = () => {
     { icon: '🎮', text: 'Sensory-friendly games' },
     { icon: '📊', text: 'Progress tracking dashboard' },
   ];
+
+  if (isOnboarding) {
+    return <ChildOnboarding onComplete={() => navigate('/app')} />;
+  }
 
   return (
     <div className="auth-page">
@@ -82,20 +100,22 @@ const AuthPage = () => {
             <button
               type="button"
               className={`tab ${isSignIn ? 'active' : ''}`}
-              onClick={() => setIsSignIn(true)}
+              onClick={() => { setIsSignIn(true); setError(''); }}
             >
               Sign In
             </button>
             <button
               type="button"
               className={`tab ${!isSignIn ? 'active' : ''}`}
-              onClick={() => setIsSignIn(false)}
+              onClick={() => { setIsSignIn(false); setError(''); }}
             >
               Create Account
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form">
+            {error && <div className="auth-error">{error}</div>}
+
             {!isSignIn && (
               <>
                 <div className="form-group">
@@ -143,6 +163,7 @@ const AuthPage = () => {
                 onChange={handleChange}
                 placeholder="your@email.com"
                 required
+                disabled={submitting}
               />
             </div>
 
@@ -156,11 +177,12 @@ const AuthPage = () => {
                 onChange={handleChange}
                 placeholder={isSignIn ? 'Your password' : 'Create a secure password'}
                 required
+                disabled={submitting}
               />
             </div>
 
-            <button type="submit" className="submit-btn">
-              {isSignIn ? '→ Sign In' : '→ Create Account'}
+            <button type="submit" className="submit-btn" disabled={submitting}>
+              {submitting ? 'Please wait...' : (isSignIn ? '→ Sign In' : '→ Create Account')}
             </button>
 
             {isSignIn && (

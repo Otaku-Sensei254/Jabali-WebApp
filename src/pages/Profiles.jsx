@@ -1,14 +1,14 @@
 import React, { useState, useContext } from "react";
 import { ChildContext } from "../Components/Context/ChildContext";
-import {  useAuth } from "../Components/Context/AuthContext";
+import { useAuth } from "../Components/Context/AuthContext";
 import ChildCard from "../Components/ChildCard";
 import "../styles/Profiles.css";
 import { CgMathPlus } from "react-icons/cg";
 import { FaLock, FaUserPlus } from "react-icons/fa";
 
 const Profiles = () => {
-  const { childProfiles, addChild, removeChild } = useContext(ChildContext);
-  const { isLoggedIn, user } = useAuth(); // Get auth state
+  const { childProfiles, addChild, removeChild, loading } = useContext(ChildContext);
+  const { isLoggedIn, user } = useAuth();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -16,28 +16,45 @@ const Profiles = () => {
     supportLevel: "",
     interests: "",
   });
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Add parent/caregiver info to the child profile
-    const newChild = {
-      name: form.name,
-      age: parseInt(form.age),
-      supportLevel: form.supportLevel,
-      interests: form.interests.split(",").map((i) => i.trim()).filter(i => i),
-      createdBy: user?.email || "Unknown", // Track who created this profile
-      createdAt: new Date().toISOString()
-    };
-    
-    addChild(newChild);
-    setForm({ name: "", age: "", supportLevel: "", interests: "" });
-    setShowForm(false);
+    setError('');
+    setSubmitting(true);
+
+    try {
+      const newChild = {
+        name: form.name,
+        age: parseInt(form.age),
+        supportLevel: form.supportLevel,
+        interests: form.interests.split(",").map((i) => i.trim()).filter(i => i),
+      };
+
+      await addChild(newChild);
+      setForm({ name: "", age: "", supportLevel: "", interests: "" });
+      setShowForm(false);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to create profile');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
     setForm({ name: "", age: "", supportLevel: "", interests: "" });
     setShowForm(false);
+    setError('');
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this profile?')) return;
+    try {
+      await removeChild(id);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to delete profile');
+    }
   };
 
   // Show login prompt if not authenticated
@@ -80,21 +97,24 @@ const Profiles = () => {
       <div className="profiles-header">
         <h1>Child Profiles</h1>
         <p className="welcome-message">
-          Welcome back, {user?.email}! Manage profiles for the children you care for.
+          Welcome back, {user?.userEmail || user?.email}! Manage profiles for the children you care for.
         </p>
         <p>
           Each profile helps us personalize their learning experience based on their needs and interests.
         </p>
       </div>
 
+      {error && <div className="profiles-error">{error}</div>}
+
       <div className="profiles-grid">
-        {childProfiles.length > 0 ? (
-          childProfiles.map((child, index) => (
+        {loading ? (
+          <div className="loading-profiles">Loading profiles...</div>
+        ) : childProfiles.length > 0 ? (
+          childProfiles.map((child) => (
             <ChildCard
-              key={index}
+              key={child.id}
               child={child}
-              index={index}
-              onDelete={removeChild}
+              onDelete={handleDelete}
             />
           ))
         ) : (
@@ -125,11 +145,13 @@ const Profiles = () => {
             <div className="modal-header">
               <h2>Add New Child Profile</h2>
               <p className="modal-subtitle">
-                Creating profile as: <strong>{user?.email}</strong>
+                Creating profile as: <strong>{user?.userEmail || user?.email}</strong>
               </p>
             </div>
             
             <form onSubmit={handleSubmit}>
+              {error && <div className="modal-error">{error}</div>}
+              
               {/* Name Section */}
               <div className="form-section">
                 <label className="section-label">Child's Name</label>
@@ -140,6 +162,7 @@ const Profiles = () => {
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
                   className="form-input"
+                  disabled={submitting}
                 />
               </div>
 
@@ -157,6 +180,7 @@ const Profiles = () => {
                   className="form-input"
                   min="1"
                   max="18"
+                  disabled={submitting}
                 />
               </div>
 
@@ -175,6 +199,7 @@ const Profiles = () => {
                   }
                   required
                   className="form-select"
+                  disabled={submitting}
                 >
                   <option value="">Select support level</option>
                   <option value="mild">Mild Support</option>
@@ -200,6 +225,7 @@ const Profiles = () => {
                     setForm({ ...form, interests: e.target.value })
                   }
                   className="form-input"
+                  disabled={submitting}
                 />
               </div>
 
@@ -211,11 +237,12 @@ const Profiles = () => {
                   type="button"
                   onClick={handleCancel}
                   className="cancel-btn"
+                  disabled={submitting}
                 >
                   Cancel
                 </button>
-                <button type="submit" className="create-btn">
-                  Create Profile
+                <button type="submit" className="create-btn" disabled={submitting}>
+                  {submitting ? 'Creating...' : 'Create Profile'}
                 </button>
               </div>
             </form>
