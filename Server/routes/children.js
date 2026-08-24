@@ -18,7 +18,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { name, age, supportLevel, interests, createdBy } = req.body;
+    const { name, age, supportLevel, interests, learningPreferences, createdBy } = req.body;
 
     if (!name || !age || !supportLevel) {
       return res.status(400).json({ error: 'Name, age, and supportLevel are required' });
@@ -28,7 +28,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Invalid supportLevel' });
     }
 
-    const child = await create({ name, age, supportLevel, interests, createdBy }, req.user.id);
+    const child = await create({ name, age, supportLevel, interests, learningPreferences, createdBy }, req.user.id);
     res.status(201).json(child);
   } catch (err) {
     console.error('Create child error:', err);
@@ -39,7 +39,7 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, age, supportLevel, interests } = req.body;
+    const { name, age, supportLevel, interests, learningPreferences } = req.body;
 
     if (!name || !age || !supportLevel) {
       return res.status(400).json({ error: 'Name, age, and supportLevel are required' });
@@ -49,7 +49,7 @@ router.put('/:id', async (req, res) => {
       return res.status(400).json({ error: 'Invalid supportLevel' });
     }
 
-    const result = await update(id, req.user.id, { name, age, supportLevel, interests });
+    const result = await update(id, req.user.id, { name, age, supportLevel, interests, learningPreferences });
     
     if (result.count === 0) {
       return res.status(404).json({ error: 'Child profile not found' });

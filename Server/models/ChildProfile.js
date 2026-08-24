@@ -20,6 +20,7 @@ const create = async (data, userId) => {
       age: data.age,
       supportLevel: data.supportLevel,
       interests: data.interests || [],
+      learningPreferences: data.learningPreferences,
       createdBy: data.createdBy || userId,
       userId,
     },
@@ -34,6 +35,7 @@ const update = async (id, userId, data) => {
       age: data.age,
       supportLevel: data.supportLevel,
       interests: data.interests,
+      learningPreferences: data.learningPreferences,
     },
   });
 };

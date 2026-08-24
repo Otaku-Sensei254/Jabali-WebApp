@@ -24,6 +24,7 @@ model ChildProfile {
   age          Int
   supportLevel String
   interests    String[]
+  learningPreferences Json?
   createdBy    String
   createdAt    DateTime  @default(now())
   userId       String
