@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useChild } from '../Components/Context/useChild';
 import { FaPlay, FaClock, FaBook, FaFilter, FaYoutube, FaSpinner } from 'react-icons/fa';
-import { MdOndemandVideo } from 'react-icons/md';
+// import { MdOndemandVideo } from 'react-icons/md';
 import { getMultipleVideoDetails, getVideoDetails } from '../Components/services/YTservice';
 import StoryBook from '../Components/StoryBook/StoryBook';
 import '../styles/learning.css';
@@ -48,14 +48,22 @@ const Learning = () => {
     },
     {
       id: 2,
-      level: "beginner",
-      category: "social",
-      videoId: "mjlsSYLLOSE",
-      tags: ["emotions", "feelings", "social"],
-      source: "youtube"
+      level: "intemediate",
+      category: "math",
+      videoId: "KSU-u8K5D84",
+      tags: ["numbers", "animals"],
+      source: "Ubongo kids"
     },
     {
       id: 3,
+      level: "beginner",
+      category: "social",
+      videoId: "KFYtydkOLhs",
+      tags: ["hygine", "grooming", "health"],
+      source: "youtube"
+    },
+    {
+      id: 4,
       level: "beginner",
       category: "visual",
       videoId: "NGzBZhLHn_w",
@@ -63,7 +71,7 @@ const Learning = () => {
       source: "youtube"
     },
     {
-      id: 4,
+      id: 5,
       level: "intermediate",
       category: "math",
       videoId: "aya6NOyVo3g",
@@ -71,7 +79,7 @@ const Learning = () => {
       source: "youtube"
     },
     {
-      id: 5,
+      id: 6,
       level: "intermediate",
       category: "social",
       videoId: "IcUR8NxLdG4",
@@ -79,7 +87,7 @@ const Learning = () => {
       source: "youtube"
     },
     {
-      id: 6,
+      id: 7,
       level: "intermediate",
       category: "nature",
       videoId: "hewioIU4a64",
@@ -87,7 +95,7 @@ const Learning = () => {
       source: "youtube"
     },
     {
-      id: 7,
+      id: 8,
       level: "intermediate",
       category: "language",
       videoId: "hQ1OwYu4GsY",
@@ -95,7 +103,14 @@ const Learning = () => {
       source: "youtube"
     },
     {
-      id: 8,
+      id: 9,
+      level: "intermediate",
+      category: "social",
+      videoId: "pk9nLHZ4hdY",
+      tags: ["Africa" ,"language", "nation"]
+    },
+    {
+      id: 10,
       level: "intermediate",
       category: "science",
       videoId: "7men-dqc5is",
@@ -103,7 +118,7 @@ const Learning = () => {
       source: "youtube"
     },
       {
-      id: 9,
+      id: 11,
       level: "beginner",
       category: "visual",
       videoId: "r5sxueS4egc",
@@ -170,7 +185,7 @@ const Learning = () => {
     };
 
     fetchVideoDetails();
-  }, []);
+  }, );
 
   // Refresh single video details
   const refreshVideoDetails = async (videoId) => {
